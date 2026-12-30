@@ -43,6 +43,19 @@ result = agent.run(
 )
 ```
 
+### Ollama and vLLM
+
+Export the OpenAI-compatible endpoint and served model ID before running the notebook.
+
+```bash
+export CUSTOM_MODEL_BASE_URL=http://127.0.0.1:11434/v1  # Use port 8000 for vLLM
+export CUSTOM_MODEL_NAME=qwen3.6:35b  # Use the exact ID from /v1/models
+```
+
+Set `CUSTOM_MODEL_API_KEY` if required. When the URL is set, `CUSTOM_MODEL_NAME`
+overrides the chat model passed to `make_llm()`. Local chat has zero API cost.
+Embeddings and web search are configured separately.
+
 ### Project Structure
 
 ```

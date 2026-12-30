@@ -93,6 +93,7 @@ AZURE_API_VERSION = "2025-04-01-preview"
 # NOTE: We ensure good support for the models listed here. Other models (e.g., o-mini, gemini-flash)
 # are not guaranteed to be fully supported by the current implementation.
 COST_RATES = {
+    "local": {"input": 0.0, "output": 0.0},
     # OpenAI/Azure (2025+) - same models available via both endpoints
     "gpt-4o": {"input": 2.50, "output": 10.00},
     "gpt-5": {"input": 1.25, "output": 10.00},
@@ -184,7 +185,10 @@ def make_llm(
     """
     Create LLM instance. Supports OpenAI, Azure OpenAI, Anthropic, Bedrock, and Google Gemini.
 
-    Configuration priority:
+    CUSTOM_MODEL_BASE_URL routes chat to an OpenAI-compatible server.
+    CUSTOM_MODEL_NAME overrides the model argument only for this endpoint.
+
+    Hosted configuration priority:
         1. AZURE_API_KEY + AZURE_API_ENDPOINT set → Azure OpenAI
         2. Model name detection (gemini-*, claude-*, gpt-*, etc.)
 
@@ -203,27 +207,29 @@ def make_llm(
     Returns:
         LangChain chat model instance
     """
+    custom_base_url = os.environ.get("CUSTOM_MODEL_BASE_URL")
+
     # Setup callbacks
     callbacks = []
     if streaming:
         callbacks.append(StreamingStdOutCallbackHandler())
     if track_cost:
-        callbacks.append(CostCallback(model))
+        callbacks.append(CostCallback("local" if custom_base_url else model))
 
-    # # Custom OpenAI-compatible endpoint (LiteLLM, vLLM, Ollama, etc.) - currently not used
-    # custom_base_url = os.environ.get("CUSTOM_MODEL_BASE_URL", "")
-    # custom_api_key = os.environ.get("CUSTOM_MODEL_API_KEY", "EMPTY")
-    # if custom_base_url:
-    #     from langchain_openai import ChatOpenAI
-    #     return ChatOpenAI(
-    #         model=model,
-    #         base_url=custom_base_url,
-    #         api_key=custom_api_key if custom_api_key else "EMPTY",
-    #         callbacks=callbacks,
-    #         temperature=temperature,
-    #         streaming=streaming,
-    #         **kwargs
-    #     )
+    # Ollama and vLLM expose OpenAI-compatible Chat Completions.
+    if custom_base_url:
+        from langchain_openai import ChatOpenAI
+
+        kwargs.setdefault("stop", kwargs.pop("stop_sequences", DEFAULT_STOP_SEQUENCES) or None)
+        return ChatOpenAI(
+            model=os.environ.get("CUSTOM_MODEL_NAME") or model,
+            base_url=custom_base_url,
+            api_key=os.environ.get("CUSTOM_MODEL_API_KEY") or "EMPTY",
+            callbacks=callbacks,
+            temperature=temperature,
+            streaming=streaming,
+            **kwargs
+        )
 
     # Google Gemini (using OpenAI-compatible endpoint for consistent response format)
     if "gemini" in model:
