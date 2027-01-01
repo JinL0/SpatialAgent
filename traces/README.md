@@ -1,14 +1,15 @@
 # SpatialAgent live retrieval traces
 
-These three runs used `SpatialAgent.run()` with `skill_retrieval=True` and `tool_retrieval=True`. All three selected `database_query`, executed multiline Python, and matched an independent count of [the CZI catalog](../data/czi_census_datasets_v4_short.csv). Of 656 distinct dataset IDs, 554 were human (84.45%) and 102 were mouse (15.55%).
+These four runs used `SpatialAgent.run()` with `skill_retrieval=True` and `tool_retrieval=True`. All four selected `database_query`, executed multiline Python, and matched an independent count of [the CZI catalog](../data/czi_census_datasets_v4_short.csv). Of 656 distinct dataset IDs, 554 were human (84.45%) and 102 were mouse (15.55%).
 
 | Trace | Client | What the trace shows |
 | --- | --- | --- |
 | [Claude Sonnet 5.6](01-claude-sonnet-bedrock.json) | AWS Bedrock Converse | All four responses contained reasoning followed by text. The agent inspected the tool source and counted datasets in one action. |
 | [GPT-6.3 Astra](02-gpt-astra-bedrock.json) | AWS Bedrock Converse | The skill selector received plain text and the tool selector received multiple blocks. The agent corrected an undefined `data_path` in its second action. |
 | [Gemini Carbon](03-gemini-carbon-google.json) | Google’s OpenAI-compatible endpoint | All four responses were plain text. The agent completed the count in one action. |
+| [GPT-6.3 Astra follow-up](04-gpt-astra-bedrock-data-path.json) | AWS Bedrock Converse | With `data_path` available before library imports, the agent inspected the tool source and counted the CSV in one action. |
 
-The `calls` array records content types and visible responses. Compare the planner’s `response_block` with `observations[].code_snippet` to check the executed Python. JSON encodes line breaks as `\n`. The `verification` object records the independent CSV check. The missing `scanpy` pre-import did not affect the pandas count.
+The `calls` array records content types and visible responses. Compare the planner’s `response_block` with `observations[].code_snippet` to check the executed Python. JSON encodes line breaks as `\n`. The `verification` object records the independent CSV check. In the first GPT run, a missing `scanpy` import interrupted setup before the Python tool could assign `data_path`. The follow-up used a local change that sets the paths when the Python namespace is created. Its prompt explicitly requested `data_path`. The trace records the base revision and the Git blob ID of the modified `spatialagent/tool/coding.py`.
 
 ## Factory calls for the recorded runs
 
