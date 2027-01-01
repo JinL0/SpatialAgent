@@ -1,4 +1,8 @@
-# SpatialAgent live retrieval traces
+# SpatialAgent retrieval traces
+
+[Direct Anthropic and OpenAI checks with mocked HTTP responses](mocked/README.md) cover both shared defaults, skill retries, a multiline action, the observation and a report subagent. They run offline without provider credentials.
+
+## Live Bedrock and Google runs
 
 These four runs used `SpatialAgent.run()` with `skill_retrieval=True` and `tool_retrieval=True`. All four selected `database_query`, executed multiline Python, and matched an independent count of [the CZI catalog](../data/czi_census_datasets_v4_short.csv). Of 656 distinct dataset IDs, 554 were human (84.45%) and 102 were mouse (15.55%).
 
@@ -25,7 +29,7 @@ gpt = make_llm(DEFAULT_BEDROCK_OPENAI_MODEL, max_tokens=2048)
 gemini = make_llm(DEFAULT_GEMINI_MODEL, max_tokens=2048)
 ```
 
-## Reproduce the Claude question using the direct defaults
+## Optional live run with direct provider credentials
 
 This separate example exercises the direct Anthropic and OpenAI endpoints. The recorded runs above used Bedrock and Google.
 

@@ -1,0 +1,76 @@
+{
+  "provider": "openai",
+  "network_calls": 0,
+  "skill_retrieval": true,
+  "tool_retrieval": true,
+  "question": "Use the database_query skill and count distinct dataset IDs per organism and overall in ./data/czi_census_datasets_v4_short.csv using multiline Python.",
+  "versions": {
+    "langchain-core": "1.9.8",
+    "langchain-openai": "0.3.34",
+    "openai": "2.54.0",
+    "langgraph": "1.1.10",
+    "httpx": "0.29.0",
+    "httpx2": "2.18.4"
+  },
+  "runs": [
+    {
+      "mode": "mock HTTP responses, real local CSV execution",
+      "model": "gpt-6.3-astra",
+      "client": "ChatOpenAI",
+      "thinking_fixture": false,
+      "calls": [
+        {
+          "stage": "skill selection",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user",
+          "langchain_content": [
+            "string"
+          ]
+        },
+        {
+          "stage": "skill retry",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user",
+          "langchain_content": [
+            "string"
+          ]
+        },
+        {
+          "stage": "tool selection",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user",
+          "langchain_content": [
+            "string"
+          ]
+        },
+        {
+          "stage": "planner",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user",
+          "langchain_content": [
+            "string"
+          ]
+        },
+        {
+          "stage": "after observation",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user",
+          "langchain_content": [
+            "string"
+          ]
+        },
+        {
+          "stage": "report subagent",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "last_role": "user"
+        }
+      ],
+      "skill": "database_query",
+      "selected_tool": "search_czi_datasets",
+      "executed_code": "import pandas as pd\ndf = pd.read_csv(\"./data/czi_census_datasets_v4_short.csv\")\ncounts = df.groupby(\"organism\")[\"dataset_id\"].nunique()\nfor organism, count in counts.items():\n    print(organism, count)\nprint(\"Total\", df[\"dataset_id\"].nunique())",
+      "executor_output": "Output:\nHomo sapiens 554\nMus musculus 102\nTotal 656\n",
+      "mocked_conclusion": "<conclude>Homo sapiens 554\nMus musculus 102\nTotal 656</conclude>",
+      "report_text_verified": true
+    }
+  ]
+}
