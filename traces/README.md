@@ -1,6 +1,10 @@
 # SpatialAgent retrieval traces
 
-[Direct Anthropic and OpenAI checks with mocked HTTP responses](mocked/README.md) cover both shared defaults, skill retries, a multiline action, the observation and a report subagent. They run offline without provider credentials.
+[Direct Anthropic and OpenAI checks with mocked HTTP responses](mocked/README.md) cover both shared defaults, skill retries, a multiline action, the observation and a report subagent. They run offline without provider credentials. Run the [three regression tests](mocked/test_direct_providers.py) from the root of this branch.
+
+```bash
+python -m unittest discover -s traces/mocked -v
+```
 
 ## Live Bedrock and Google runs
 
